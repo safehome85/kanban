@@ -1,0 +1,25 @@
+# Runtime data, database, secrets, and logs
+data/
+*.db
+*.db-wal
+*.db-shm
+.jwt_secret
+.env
+.env.*
+*.log
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/dist/
+
+# OS / Editor
+.DS_Store
+.vscode/
+.idea/
