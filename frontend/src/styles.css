@@ -1273,6 +1273,7 @@ button {
 
 .rpg-mobile-specs,
 .rpg-mobile-branches,
+.rpg-mobile-tabs,
 .mobile-only {
   display: none;
 }
@@ -1290,11 +1291,14 @@ button {
 
 @media (max-width: 1080px) {
   .rpg-shell {
-    grid-template-columns: 1fr !important;
-    height: calc(100vh - 110px);
+    display: block !important;
+    height: auto !important;
     margin: -14px;
-    overflow: hidden;
+    overflow: visible !important;
     position: relative;
+  }
+  .rpg-center {
+    overflow: visible !important;
   }
   .rpg-left,
   .rpg-right {
@@ -1308,13 +1312,13 @@ button {
     overflow-x: auto;
     background: var(--bg-sidebar);
     border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
+    -webkit-overflow-scrolling: touch;
   }
   .rpg-mobile-spec-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 5px 10px;
+    padding: 6px 11px;
     border-radius: 99px;
     border: 1px solid var(--border);
     background: var(--bg-elevated);
@@ -1323,20 +1327,46 @@ button {
   }
   .rpg-mobile-spec-pill.active {
     border-color: #06b6d4;
-    background: rgba(6, 182, 212, 0.12);
+    background: rgba(6, 182, 212, 0.14);
+    color: var(--text);
+  }
+  .rpg-mobile-collapsed {
+    display: none !important;
+  }
+  .rpg-mobile-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    padding: 10px 12px 4px;
+  }
+  .rpg-mobile-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 6px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .rpg-mobile-tab.active {
+    background: var(--bg-hover);
     color: var(--text);
   }
   .rpg-canvas-wrap {
-    min-height: 360px;
+    height: 430px;
+    min-height: 430px;
     touch-action: none;
   }
   .rpg-mobile-branches {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    padding: 12px;
-    overflow-y: auto;
-    flex: 1;
+    gap: 8px;
+    padding: 8px 12px 24px;
+    overflow: visible;
   }
   .rpg-sheet-backdrop {
     display: flex;

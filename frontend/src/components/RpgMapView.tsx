@@ -17,6 +17,7 @@ import {
   Play,
   Plus,
   Search,
+  SlidersHorizontal,
   Sparkles,
   Target,
   User as UserIcon,
@@ -90,6 +91,8 @@ export const RpgMapView: React.FC<Props> = ({ boardId, currentUserId, syncTick =
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
   const [mobileMode, setMobileMode] = useState<'tree' | 'branches'>('branches');
+  const [mobileBranch, setMobileBranch] = useState<'now' | 'done' | 'planned'>('now');
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [collapsedBranches, setCollapsedBranches] = useState<Record<'now' | 'done' | 'planned', boolean>>({
     now: false,
@@ -501,21 +504,28 @@ export const RpgMapView: React.FC<Props> = ({ boardId, currentUserId, syncTick =
 
         <div className="rpg-toolbar">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <b style={{ fontSize: 15 }}>Карта деятельности / {activeUser?.name}</b>
+            <b style={{ fontSize: 15 }}>{activeUser?.name}</b>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <div className="view-tabs mobile-only">
                 <button className={`view-tab ${mobileMode === 'branches' ? 'active' : ''}`} onClick={() => setMobileMode('branches')}>
-                  <List size={13} /> Ветки
+                  <List size={13} /> Список
                 </button>
                 <button className={`view-tab ${mobileMode === 'tree' ? 'active' : ''}`} onClick={() => setMobileMode('tree')}>
-                  <GitBranch size={13} /> Дерево
+                  <GitBranch size={13} /> Граф
                 </button>
               </div>
-              <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+              <button
+                className={`btn btn-sm mobile-only ${mobileFiltersOpen ? 'btn-primary' : ''}`}
+                onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
+                title="Фильтры и поиск"
+              >
+                <SlidersHorizontal size={13} />
+              </button>
+              <div className={mobileFiltersOpen ? '' : 'rpg-mobile-collapsed'} style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
                 <Search size={13} style={{ position: 'absolute', left: 9, color: 'var(--text-dim)' }} />
                 <input
                   className="input"
-                  style={{ paddingLeft: 28, height: 29, width: 170, fontSize: 12 }}
+                  style={{ paddingLeft: 28, height: 29, width: 175, fontSize: 12 }}
                   placeholder="Поиск по карте..."
                   value={cardSearch}
                   onChange={(e) => setCardSearch(e.target.value)}
@@ -524,7 +534,7 @@ export const RpgMapView: React.FC<Props> = ({ boardId, currentUserId, syncTick =
             </div>
           </div>
 
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
+          <div className={mobileFiltersOpen ? '' : 'rpg-mobile-collapsed'} style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
             <select className="select filter-select" value={periodFilter} onChange={(e) => setPeriodFilter(e.target.value as any)}>
               <option value="all">Период: Все</option>
               <option value="7">За 7 дней</option>
@@ -550,7 +560,7 @@ export const RpgMapView: React.FC<Props> = ({ boardId, currentUserId, syncTick =
             </select>
           </div>
 
-          <div className="rpg-stats-row">
+          <div className={`rpg-stats-row ${mobileFiltersOpen ? '' : 'rpg-mobile-collapsed'}`}>
             <span className="rpg-stat-pill">Всего: <b className="tabular">{stats.total}</b></span>
             <span className="rpg-stat-pill" style={{ color: '#06b6d4' }}>В работе: <b className="tabular">{stats.now}</b></span>
             <span className="rpg-stat-pill" style={{ color: '#10b981' }}>Завершено: <b className="tabular">{stats.done}</b></span>
@@ -560,75 +570,89 @@ export const RpgMapView: React.FC<Props> = ({ boardId, currentUserId, syncTick =
           </div>
         </div>
 
-        {/* Mobile Branches Accordion View */}
+        {/* Mobile Segmented Tabs + Natural Scroll List */}
         {mobileMode === 'branches' && (
-          <div className="rpg-mobile-branches">
-            {(['now', 'done', 'planned'] as const).map((b) => {
-              if (branchFilter !== 'all' && branchFilter !== b) return null;
-              const bCards = filteredCards.filter((c) => c.branch === b);
-              const isCollapsed = collapsedBranches[b];
-              return (
-                <div key={b} style={{ border: '1px solid var(--border)', borderRadius: 10, background: 'var(--bg-elevated)', overflow: 'hidden' }}>
+          <>
+            <div className="rpg-mobile-tabs">
+              {(['now', 'done', 'planned'] as const).map((b) => {
+                const cnt = filteredCards.filter((c) => c.branch === b).length;
+                const active = mobileBranch === b;
+                return (
                   <button
-                    style={{
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '10px 12px',
-                      color: BRANCH_META[b].color,
-                      fontWeight: 700,
-                      fontSize: 12,
-                    }}
-                    onClick={() => setCollapsedBranches((prev) => ({ ...prev, [b]: !prev[b] }))}
+                    key={b}
+                    className={`rpg-mobile-tab ${active ? 'active' : ''}`}
+                    style={active ? { borderColor: BRANCH_META[b].color, color: BRANCH_META[b].color } : undefined}
+                    onClick={() => setMobileBranch(b)}
                   >
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-                      {isCollapsed ? <ChevronRight size={14} /> : <ChevronDown size={14} />}
-                      {BRANCH_META[b].label}
-                    </span>
-                    <span className="col-count tabular">{bCards.length}</span>
+                    <span>{BRANCH_META[b].label}</span>
+                    <span className="tabular">({cnt})</span>
                   </button>
-                  {!isCollapsed && (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '0 10px 10px' }}>
-                      {bCards.length === 0 ? (
-                        <div style={{ fontSize: 12, color: 'var(--text-dim)', padding: '4px 2px' }}>Нет задач</div>
-                      ) : (
-                        bCards.map((card) => {
-                          const isPulse = isUrgentAttention(
-                            card.due_date,
-                            card.is_due_completed,
-                            b === 'done',
-                            b === 'planned',
-                            card.column_changed_at
-                          );
-                          return (
-                            <div
-                              key={card.id}
-                              className={`kanban-card ${isPulse ? 'pulse-urgent' : ''}`}
-                              onClick={() => {
-                                setSelectedCardId(card.id);
-                                setMobileSheetOpen(true);
-                              }}
-                            >
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                                <span className="label-pill" style={{ background: card.column_color, fontSize: 10 }}>
-                                  {card.column_name}
-                                </span>
-                                <span style={{ fontSize: 11, color: 'var(--text-dim)' }}>
-                                  {card.assignee_ids.length > 1 ? 'Вместе' : 'Соло'} • {formatDueShort(card.due_date || card.updated_at)}
-                                </span>
-                              </div>
-                              <div style={{ fontWeight: 500, fontSize: 13 }}>{card.title}</div>
-                            </div>
-                          );
-                        })
-                      )}
+                );
+              })}
+            </div>
+
+            <div className="rpg-mobile-branches">
+              {(() => {
+                const list = filteredCards.filter((c) => c.branch === mobileBranch);
+                if (list.length === 0) {
+                  return <div style={{ padding: 20, textAlign: 'center', color: 'var(--text-dim)' }}>В этой ветке пока нет задач</div>;
+                }
+                return list.map((card) => {
+                  const isPulse = isUrgentAttention(
+                    card.due_date,
+                    card.is_due_completed,
+                    mobileBranch === 'done',
+                    mobileBranch === 'planned',
+                    card.column_changed_at
+                  );
+                  return (
+                    <div
+                      key={card.id}
+                      className={`kanban-card ${isPulse ? 'pulse-urgent' : ''}`}
+                      onClick={() => {
+                        setSelectedCardId(card.id);
+                        setMobileSheetOpen(true);
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 6 }}>
+                        <span className="label-pill" style={{ background: card.column_color, fontSize: 10 }}>
+                          {card.column_name}
+                        </span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }} onClick={(e) => e.stopPropagation()}>
+                          <button
+                            className="btn-icon"
+                            style={{ padding: 4, color: card.is_focus ? 'var(--accent)' : undefined }}
+                            onClick={async () => {
+                              await api.patchCard(card.id, { is_focus: !card.is_focus });
+                              await load();
+                              onChanged();
+                            }}
+                          >
+                            <Target size={13} />
+                          </button>
+                          {mobileBranch !== 'now' && (
+                            <button className="btn-icon" style={{ padding: 4, color: '#06b6d4' }} onClick={() => moveCardBranch(card, 'now')}>
+                              <Play size={13} />
+                            </button>
+                          )}
+                          {mobileBranch !== 'done' && (
+                            <button className="btn-icon" style={{ padding: 4, color: '#10b981' }} onClick={() => moveCardBranch(card, 'done')}>
+                              <CheckCircle2 size={13} />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      <div style={{ fontWeight: 500, fontSize: 13.5, marginBottom: 6 }}>{card.title}</div>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 11, color: 'var(--text-dim)' }}>
+                        <span>{card.assignee_ids.length > 1 ? 'Команда' : 'Соло'}</span>
+                        <span className="tabular">{formatDueShort(card.due_date || card.updated_at)}</span>
+                      </div>
                     </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+                  );
+                });
+              })()}
+            </div>
+          </>
         )}
 
         <div
