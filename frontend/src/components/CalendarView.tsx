@@ -125,6 +125,37 @@ export const CalendarView: React.FC<Props> = ({ cards, columns, onOpenCard }) =>
           );
         })}
       </div>
+
+      {/* Mobile Day-by-Day List */}
+      <div className="calendar-mobile-list">
+        {days
+          .filter((d) => d.getMonth() === cursor.getMonth())
+          .map((d) => {
+            const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            const dayCards = cardsByDay.get(key) || [];
+            if (dayCards.length === 0) return null;
+            return (
+              <div key={key} style={{ border: '1px solid var(--border)', borderRadius: 9, padding: 10, background: 'var(--bg-elevated)' }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: key === todayKey ? 'var(--accent)' : 'var(--text-muted)', marginBottom: 6 }}>
+                  {d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' })}
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+                  {dayCards.map((c) => {
+                    const col = colMap.get(c.column_id);
+                    const status = getDueStatus(c.due_date, c.is_due_completed, Boolean(col?.is_done_column));
+                    const borderColor =
+                      status === 'overdue' ? 'var(--danger)' : status === 'done' ? 'var(--success)' : PRIORITY_META[c.priority]?.color || 'var(--accent)';
+                    return (
+                      <div key={c.id} className="cal-task" style={{ borderLeftColor: borderColor, whiteSpace: 'normal', padding: '6px 8px' }} onClick={() => onOpenCard(c.id)}>
+                        {c.title}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+      </div>
     </div>
   );
 };

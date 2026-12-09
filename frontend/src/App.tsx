@@ -17,6 +17,7 @@ import {
   Search,
   Settings,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   Sun,
   Table2,
@@ -69,6 +70,7 @@ function KanbanWorkspace() {
   );
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
   // Filters
   const [search, setSearch] = useState('');
@@ -405,8 +407,8 @@ function KanbanWorkspace() {
       <div className="main-area">
         <header className="commandbar">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, flex: 1 }}>
-            <button className="btn-icon" style={{ display: mobileMenuOpen ? 'none' : undefined }} onClick={() => setMobileMenuOpen(true)}>
-              <Menu size={17} className="hide-desktop" />
+            <button className="btn-icon mobile-only" onClick={() => setMobileMenuOpen(true)} title="Меню">
+              <Menu size={17} />
             </button>
             <button className="cmd-trigger" onClick={() => setShowCmdPalette(true)}>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -457,6 +459,15 @@ function KanbanWorkspace() {
               />
               {wsLive ? 'Live' : 'Sync...'}
             </span>
+            {(view === 'kanban' || view === 'table' || view === 'calendar') && (
+              <button
+                className={`btn btn-sm mobile-only ${mobileFiltersOpen ? 'btn-primary' : ''}`}
+                onClick={() => setMobileFiltersOpen(!mobileFiltersOpen)}
+                title="Фильтры"
+              >
+                <SlidersHorizontal size={13} />
+              </button>
+            )}
             <button className="btn btn-sm hide-mobile" onClick={() => setShowAiModal(true)}>
               <Sparkles size={13} color="var(--accent)" /> AI-задача
             </button>
@@ -468,7 +479,7 @@ function KanbanWorkspace() {
 
         {/* Filter bar */}
         {(view === 'kanban' || view === 'table' || view === 'calendar') && (
-          <div className="filterbar">
+          <div className={`filterbar ${mobileFiltersOpen ? '' : 'mobile-collapsed'}`}>
             <input
               className="input"
               style={{ width: 170, height: 29, fontSize: 12 }}

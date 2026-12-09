@@ -190,6 +190,7 @@ export const CardModal: React.FC<Props> = ({
     <div className="slideover-backdrop" onClick={onClose}>
       {previewAtt && (
         <div
+          className="card-preview-pane"
           style={{
             flex: 1,
             display: 'flex',
