@@ -123,6 +123,11 @@ export const RpgMapView: React.FC<Props> = ({ boardId, currentUserId, syncTick =
     px: 0,
     py: 0,
   });
+  const pinchRef = useRef<{ active: boolean; startDist: number; startZoom: number }>({
+    active: false,
+    startDist: 0,
+    startZoom: 1,
+  });
 
   // Inspector edits
   const [impactDraft, setImpactDraft] = useState('');
@@ -672,11 +677,29 @@ export const RpgMapView: React.FC<Props> = ({ boardId, currentUserId, syncTick =
           onMouseUp={() => { draggingRef.current.active = false; }}
           onMouseLeave={() => { draggingRef.current.active = false; }}
           onTouchStart={(e) => {
+            if (e.touches.length === 2) {
+              draggingRef.current.active = false;
+              const d = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+              );
+              pinchRef.current = { active: true, startDist: d, startZoom: zoom };
+              return;
+            }
             if (e.touches.length !== 1 || (e.target as HTMLElement).closest('.rpg-node, .rpg-root-node, .rpg-branch-pill, .rpg-more-btn, .rpg-bottom-bar')) return;
             const t = e.touches[0];
             draggingRef.current = { active: true, sx: t.clientX, sy: t.clientY, px: pan.x, py: pan.y };
           }}
           onTouchMove={(e) => {
+            if (e.touches.length === 2 && pinchRef.current.active && pinchRef.current.startDist > 0) {
+              const d = Math.hypot(
+                e.touches[0].clientX - e.touches[1].clientX,
+                e.touches[0].clientY - e.touches[1].clientY
+              );
+              const nextZoom = Math.min(1.8, Math.max(0.35, Number((pinchRef.current.startZoom * (d / pinchRef.current.startDist)).toFixed(2))));
+              setZoom(nextZoom);
+              return;
+            }
             if (!draggingRef.current.active || e.touches.length !== 1) return;
             const t = e.touches[0];
             setPan({
@@ -684,7 +707,10 @@ export const RpgMapView: React.FC<Props> = ({ boardId, currentUserId, syncTick =
               y: draggingRef.current.py + (t.clientY - draggingRef.current.sy),
             });
           }}
-          onTouchEnd={() => { draggingRef.current.active = false; }}
+          onTouchEnd={() => {
+            draggingRef.current.active = false;
+            pinchRef.current.active = false;
+          }}
         >
           <div
             className="rpg-canvas-stage"
