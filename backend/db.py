@@ -255,7 +255,7 @@ def init_db() -> None:
         _ensure_column(conn, "cards", "last_due_notified_date", "TEXT")
         defaults = {
             "openrouter_api_key": "",
-            "openrouter_models": '["google/gemma-4-26b-a4b-it:free","google/gemma-4-31b-it:free","nvidia/nemotron-3.5-lightning:free","nvidia/nemotron-3-ultra-550b-a55b:free","nvidia/nemotron-3.5-super-vl:free"]',
+            "openrouter_models": '["nvidia/nemotron-3.5-lightning:free","nvidia/nemotron-3.5-super-vl:free","nvidia/nemotron-3-ultra-550b-a55b:free","google/gemma-4-26b-a4b-it:free","google/gemma-4-31b-it:free"]',
             "tg_bot_token": "",
             "tg_digest_chat_id": "",
             "stagnation_days": "3",

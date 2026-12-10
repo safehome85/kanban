@@ -10,11 +10,11 @@ import httpx
 logger = logging.getLogger("kanban.ai")
 
 DEFAULT_FREE_MODELS = [
+    "nvidia/nemotron-3.5-lightning:free",
+    "nvidia/nemotron-3.5-super-vl:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
     "google/gemma-4-26b-a4b-it:free",
     "google/gemma-4-31b-it:free",
-    "nvidia/nemotron-3.5-lightning:free",
-    "nvidia/nemotron-3-ultra-550b-a55b:free",
-    "nvidia/nemotron-3.5-super-vl:free",
 ]
 
 
@@ -53,7 +53,7 @@ async def call_openrouter_text(
         "X-Title": "Kanban L1",
     }
 
-    async with httpx.AsyncClient(timeout=18.0) as client:
+    async with httpx.AsyncClient(timeout=10.0) as client:
         for model in model_list:
             try:
                 resp = await client.post(
@@ -66,6 +66,7 @@ async def call_openrouter_text(
                             {"role": "user", "content": user_prompt},
                         ],
                         "temperature": temperature,
+                        "max_tokens": 1200,
                     },
                 )
                 if resp.status_code != 200:
