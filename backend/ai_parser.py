@@ -29,7 +29,9 @@ def _extract_json_block(text: str) -> dict[str, Any] | None:
         return None
 
 
-def _strip_think(text: str) -> str:
+def _strip_think(text: str | None) -> str:
+    if not text:
+        return ""
     return re.sub(r"<think>.*?</think>", "", text.strip(), flags=re.DOTALL).strip()
 
 
@@ -66,7 +68,7 @@ async def call_openrouter_text(
                             {"role": "user", "content": user_prompt},
                         ],
                         "temperature": temperature,
-                        "max_tokens": 1200,
+                        "reasoning": {"effort": "none"},
                     },
                 )
                 if resp.status_code != 200:
