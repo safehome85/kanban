@@ -128,6 +128,7 @@ export const RpgMapView: React.FC<Props> = ({ boardId, currentUserId, syncTick =
     startDist: 0,
     startZoom: 1,
   });
+  const suppressClickUntilRef = useRef<number>(0);
 
   // Inspector edits
   const [impactDraft, setImpactDraft] = useState('');
@@ -677,8 +678,10 @@ export const RpgMapView: React.FC<Props> = ({ boardId, currentUserId, syncTick =
           onMouseUp={() => { draggingRef.current.active = false; }}
           onMouseLeave={() => { draggingRef.current.active = false; }}
           onTouchStart={(e) => {
+            if ((e.target as HTMLElement).closest('.rpg-bottom-bar, .rpg-node-actions')) return;
             if (e.touches.length === 2) {
               draggingRef.current.active = false;
+              suppressClickUntilRef.current = Date.now() + 500;
               const d = Math.hypot(
                 e.touches[0].clientX - e.touches[1].clientX,
                 e.touches[0].clientY - e.touches[1].clientY
@@ -686,12 +689,14 @@ export const RpgMapView: React.FC<Props> = ({ boardId, currentUserId, syncTick =
               pinchRef.current = { active: true, startDist: d, startZoom: zoom };
               return;
             }
-            if (e.touches.length !== 1 || (e.target as HTMLElement).closest('.rpg-node, .rpg-root-node, .rpg-branch-pill, .rpg-more-btn, .rpg-bottom-bar')) return;
-            const t = e.touches[0];
-            draggingRef.current = { active: true, sx: t.clientX, sy: t.clientY, px: pan.x, py: pan.y };
+            if (e.touches.length === 1) {
+              const t = e.touches[0];
+              draggingRef.current = { active: true, sx: t.clientX, sy: t.clientY, px: pan.x, py: pan.y };
+            }
           }}
           onTouchMove={(e) => {
             if (e.touches.length === 2 && pinchRef.current.active && pinchRef.current.startDist > 0) {
+              suppressClickUntilRef.current = Date.now() + 500;
               const d = Math.hypot(
                 e.touches[0].clientX - e.touches[1].clientX,
                 e.touches[0].clientY - e.touches[1].clientY
@@ -702,12 +707,20 @@ export const RpgMapView: React.FC<Props> = ({ boardId, currentUserId, syncTick =
             }
             if (!draggingRef.current.active || e.touches.length !== 1) return;
             const t = e.touches[0];
+            const dx = t.clientX - draggingRef.current.sx;
+            const dy = t.clientY - draggingRef.current.sy;
+            if (Math.hypot(dx, dy) > 6) {
+              suppressClickUntilRef.current = Date.now() + 350;
+            }
             setPan({
-              x: draggingRef.current.px + (t.clientX - draggingRef.current.sx),
-              y: draggingRef.current.py + (t.clientY - draggingRef.current.sy),
+              x: draggingRef.current.px + dx,
+              y: draggingRef.current.py + dy,
             });
           }}
-          onTouchEnd={() => {
+          onTouchEnd={(e) => {
+            if (pinchRef.current.active || e.touches.length > 0) {
+              suppressClickUntilRef.current = Date.now() + 350;
+            }
             draggingRef.current.active = false;
             pinchRef.current.active = false;
           }}
@@ -841,6 +854,7 @@ export const RpgMapView: React.FC<Props> = ({ boardId, currentUserId, syncTick =
                   onMouseEnter={() => setHoveredCardId(card.id)}
                   onMouseLeave={() => setHoveredCardId(null)}
                   onClick={() => {
+                    if (Date.now() < suppressClickUntilRef.current) return;
                     setSelectedCardId(card.id);
                     if (!rightOpen) setRightOpen(true);
                     setMobileSheetOpen(true);
