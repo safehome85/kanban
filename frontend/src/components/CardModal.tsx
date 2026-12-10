@@ -757,15 +757,21 @@ export const CardModal: React.FC<Props> = ({
                     </div>
                   ))}
                 </div>
-                <div style={{ display: 'flex', gap: 6 }}>
-                  <input
-                    className="input"
-                    placeholder="Написать комментарий..."
+                <div style={{ display: 'flex', gap: 6, alignItems: 'flex-end' }}>
+                  <textarea
+                    className="textarea"
+                    style={{ minHeight: 68, flex: 1 }}
+                    placeholder="Написать комментарий... (Ctrl+Enter для отправки)"
                     value={commentText}
                     onChange={(e) => setCommentText(e.target.value)}
-                    onKeyDown={(e) => e.key === 'Enter' && handleAddComment()}
+                    onKeyDown={(e) => {
+                      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddComment();
+                      }
+                    }}
                   />
-                  <button className="btn btn-primary btn-sm" onClick={handleAddComment}>
+                  <button className="btn btn-primary btn-sm" style={{ height: 34 }} onClick={handleAddComment} title="Отправить комментарий">
                     <Send size={13} />
                   </button>
                 </div>
